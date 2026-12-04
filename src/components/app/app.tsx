@@ -1,4 +1,3 @@
-import { useSelector } from 'react-redux';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import FavoritesPage from '../favorites-page/favorites-page';
 import LoginPage from '../login-page/login-page';
@@ -6,11 +5,8 @@ import MainPage from '../main-page/main-page';
 import NotFoundPage from '../not-found-page/not-found-page';
 import OfferPage from '../offer-page/offer-page';
 import PrivateRoute from '../private-route/private-route';
-import { selectFavoriteOffers } from '../../store/selectors';
 
 function App() {
-  const favoriteOffers = useSelector(selectFavoriteOffers);
-
   return (
     <BrowserRouter>
       <Routes>
@@ -20,7 +16,7 @@ function App() {
           path="/favorites"
           element={
             <PrivateRoute>
-              <FavoritesPage favoriteOffers={favoriteOffers} />
+              <FavoritesPage />
             </PrivateRoute>
           }
         />

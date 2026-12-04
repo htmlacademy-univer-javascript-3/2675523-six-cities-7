@@ -1,4 +1,5 @@
 import { createReducer } from '@reduxjs/toolkit';
+import { changeFavoriteStatus } from './api-actions';
 import { fetchOfferPage, postReview } from './offer-page-actions';
 import { type OfferPageState } from '../types/offer-page';
 
@@ -63,6 +64,18 @@ const offerPageReducer = createReducer(initialOfferPageState, (builder) => {
         offerId: action.meta.arg.offerId,
         message: action.payload ?? action.error.message ?? 'Unable to submit comment',
       };
+    })
+    .addCase(changeFavoriteStatus.fulfilled, (state, action) => {
+      const updatedOffer = action.payload;
+
+      if (state.data?.offer.id === updatedOffer.id) {
+        state.data.offer.isFavorite = updatedOffer.isFavorite;
+      }
+
+      const nearbyOffer = state.data?.nearbyOffers.find((offer) => offer.id === updatedOffer.id);
+      if (nearbyOffer) {
+        nearbyOffer.isFavorite = updatedOffer.isFavorite;
+      }
     });
 });
 

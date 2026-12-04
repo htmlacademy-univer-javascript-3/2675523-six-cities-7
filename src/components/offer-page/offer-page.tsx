@@ -10,6 +10,7 @@ import OffersList from '../offers-list/offers-list';
 import ReviewForm from '../review-form/review-form';
 import ReviewsList from '../reviews-list/reviews-list';
 import Spinner from '../spinner/spinner';
+import FavoriteButton from '../favorite-button/favorite-button';
 
 function OfferPage() {
   const { id } = useParams();
@@ -101,12 +102,15 @@ function OfferPage() {
               {offer.isPremium && <div className="offer__mark"><span>Premium</span></div>}
               <div className="offer__name-wrapper">
                 <h1 className="offer__name">{offer.title}</h1>
-                <button className={`offer__bookmark-button${offer.isFavorite ? ' offer__bookmark-button--active' : ''} button`} type="button">
-                  <svg className="offer__bookmark-icon" width="31" height="33">
-                    <use xlinkHref="#icon-bookmark" />
-                  </svg>
-                  <span className="visually-hidden">{offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}</span>
-                </button>
+                <FavoriteButton
+                  offerId={offer.id}
+                  isFavorite={offer.isFavorite}
+                  buttonClassName="offer__bookmark-button"
+                  activeClassName="offer__bookmark-button--active"
+                  iconClassName="offer__bookmark-icon"
+                  iconWidth={31}
+                  iconHeight={33}
+                />
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">

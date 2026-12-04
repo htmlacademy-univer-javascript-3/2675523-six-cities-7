@@ -12,6 +12,7 @@ import Map from '../map/map';
 import OffersList from '../offers-list/offers-list';
 import SortingOptions from '../sorting-options/sorting-options';
 import Spinner from '../spinner/spinner';
+import MainEmptyPage from '../main-empty-page/main-empty-page';
 
 const cities = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseldorf'];
 
@@ -26,6 +27,7 @@ function MainPage() {
   const cityOffers = useSelector(selectCityOffers);
   const sortedOffers = useSelector(selectSortedCityOffers);
   const favoriteCount = useSelector(selectFavoriteCount);
+  const isCityEmpty = cityOffers.length === 0;
 
   const handleSignOut = () => {
     dropToken();
@@ -82,7 +84,7 @@ function MainPage() {
         </div>
       </header>
 
-      <main className="page__main page__main--index">
+      <main className={`page__main page__main--index${isCityEmpty ? ' page__main--index-empty' : ''}`}>
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">
@@ -94,30 +96,28 @@ function MainPage() {
           </section>
         </div>
         <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">{cityOffers.length} places to stay in {currentCity}</b>
-              <SortingOptions
-                sortType={sortType}
-                onSortTypeChange={(nextSortType: SortType) => dispatch(changeSortType(nextSortType))}
-              />
-              {cityOffers.length > 0 ? (
+          {isCityEmpty ? (
+            <MainEmptyPage city={currentCity} />
+          ) : (
+            <div className="cities__places-container container">
+              <section className="cities__places places">
+                <h2 className="visually-hidden">Places</h2>
+                <b className="places__found">{cityOffers.length} places to stay in {currentCity}</b>
+                <SortingOptions
+                  sortType={sortType}
+                  onSortTypeChange={(nextSortType: SortType) => dispatch(changeSortType(nextSortType))}
+                />
                 <OffersList
                   offers={sortedOffers}
                   activeOfferId={activeOfferId}
                   onActiveOfferChange={handleActiveOfferChange}
                 />
-              ) : (
-                <div className="cities__places-list places__list tabs__content">
-                  <p>No places to stay available</p>
-                </div>
-              )}
-            </section>
-            <div className="cities__right-section">
-              <Map offers={cityOffers} activeOfferId={activeOfferId} />
+              </section>
+              <div className="cities__right-section">
+                <Map offers={cityOffers} activeOfferId={activeOfferId} />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </main>
     </div>

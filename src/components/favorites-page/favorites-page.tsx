@@ -1,13 +1,27 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import { type AppDispatch, type RootState } from '../../store';
+import { fetchFavoriteOffers } from '../../store/api-actions';
+import { selectFavoriteOffers } from '../../store/selectors';
+import Spinner from '../spinner/spinner';
 import { type Offer } from '../../types/offer';
 import FavoritesEmptyPage from '../favorites-empty-page/favorites-empty-page';
 import PlaceCard from '../place-card/place-card';
 
-type FavoritesPageProps = {
-  favoriteOffers: Offer[];
-};
+function FavoritesPage() {
+  const dispatch = useDispatch<AppDispatch>();
+  const favoriteOffers = useSelector(selectFavoriteOffers);
+  const isLoading = useSelector((state: RootState) => state.catalog.isFavoriteOffersLoading);
 
-function FavoritesPage({ favoriteOffers }: FavoritesPageProps) {
+  useEffect(() => {
+    dispatch(fetchFavoriteOffers());
+  }, [dispatch]);
+
+  if (isLoading) {
+    return <Spinner />;
+  }
+
   if (favoriteOffers.length === 0) {
     return <FavoritesEmptyPage />;
   }
