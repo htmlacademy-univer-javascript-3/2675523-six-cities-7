@@ -26,7 +26,7 @@ describe('offersReducer', () => {
     expect(loaded.isOffersLoading).toBe(false);
     expect(loaded.offers).toEqual([makeOffer()]);
 
-    expect(offersReducer(loading, fetchOffers.rejected({ message: 'Failed' }, 'request-1', undefined)).isOffersLoading).toBe(false);
+    expect(offersReducer(loading, fetchOffers.rejected(new Error('Failed'), 'request-1', undefined)).isOffersLoading).toBe(false);
   });
 
   it('tracks loading and stores favorite offers', () => {
@@ -38,7 +38,7 @@ describe('offersReducer', () => {
     expect(loaded.isFavoriteOffersLoaded).toBe(true);
     expect(loaded.favoriteOffers).toEqual([makeOffer({ isFavorite: true })]);
 
-    const failed = offersReducer(loading, fetchFavoriteOffers.rejected({ message: 'Failed' }, 'request-1', undefined));
+    const failed = offersReducer(loading, fetchFavoriteOffers.rejected(new Error('Failed'), 'request-1', undefined));
     expect(failed.isFavoriteOffersLoading).toBe(false);
     expect(failed.isFavoriteOffersLoaded).toBe(false);
   });
@@ -85,7 +85,7 @@ describe('offersReducer', () => {
 
   it('clears the pending favorite id when the request fails', () => {
     const state = { ...initialOffersState, pendingFavoriteOfferIds: ['offer-1'] };
-    const failed = offersReducer(state, changeFavoriteStatus.rejected({ message: 'Failed' }, 'request-1', {
+    const failed = offersReducer(state, changeFavoriteStatus.rejected(new Error('Failed'), 'request-1', {
       offerId: 'offer-1',
       isFavorite: true,
     }));

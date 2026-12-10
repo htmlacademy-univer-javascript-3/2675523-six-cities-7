@@ -107,10 +107,12 @@ describe('simple components', () => {
 
   it('renders all offers in a list', () => {
     renderWithProviders(
-      <OffersList offers={[
-        makeOffer({ id: 'offer-1' }),
-        makeOffer({ id: 'offer-2', title: 'Canal house' }),
-      ]} />
+      <OffersList
+        offers={[
+          makeOffer({ id: 'offer-1' }),
+          makeOffer({ id: 'offer-2', title: 'Canal house' }),
+        ]}
+      />
     );
 
     expect(screen.getAllByRole('article')).toHaveLength(2);

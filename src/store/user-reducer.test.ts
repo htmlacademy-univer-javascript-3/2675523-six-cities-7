@@ -31,7 +31,7 @@ describe('userReducer', () => {
 
   it('clears user information when authentication check fails', () => {
     const state = { ...initialUserState, authorizationStatus: AuthorizationStatus.Auth, info: user };
-    const next = userReducer(state, checkAuth.rejected({ message: 'Failed' }, 'request-1', undefined));
+    const next = userReducer(state, checkAuth.rejected(new Error('Failed'), 'request-1', undefined));
 
     expect(next.authorizationStatus).toBe(AuthorizationStatus.NoAuth);
     expect(next.info).toBeNull();
@@ -49,7 +49,7 @@ describe('userReducer', () => {
 
   it('clears user information when login fails', () => {
     const state = { ...initialUserState, authorizationStatus: AuthorizationStatus.Auth, info: user };
-    const next = userReducer(state, login.rejected({ message: 'Failed' }, 'request-1', {
+    const next = userReducer(state, login.rejected(new Error('Failed'), 'request-1', {
       email: user.email,
       password: 'password1',
     }));

@@ -56,7 +56,7 @@ describe('offerPageReducer', () => {
 
   it('stores not-found and request errors for the current offer request', () => {
     const pending = offerPageReducer(initialOfferPageState, fetchOfferPage.pending('request-1', 'missing'));
-    const notFound = offerPageReducer(pending, fetchOfferPage.rejected({ message: 'Not found' }, 'request-1', 'missing', {
+    const notFound = offerPageReducer(pending, fetchOfferPage.rejected(new Error('Not found'), 'request-1', 'missing', {
       isNotFound: true,
       message: 'Not found',
     }));
@@ -64,7 +64,7 @@ describe('offerPageReducer', () => {
     expect(notFound.isNotFound).toBe(true);
     expect(notFound.loadingError).toBeNull();
 
-    const failed = offerPageReducer(pending, fetchOfferPage.rejected({ message: 'Network error' }, 'request-1', 'missing', {
+    const failed = offerPageReducer(pending, fetchOfferPage.rejected(new Error('Network error'), 'request-1', 'missing', {
       isNotFound: false,
       message: 'Network error',
     }));
@@ -86,7 +86,7 @@ describe('offerPageReducer', () => {
 
   it('stores a comment error and clears its submitting offer id', () => {
     const pending = offerPageReducer(initialOfferPageState, postReview.pending('request-1', comment));
-    const next = offerPageReducer(pending, postReview.rejected({ message: 'Request failed' }, 'request-1', comment, 'Unable to submit comment'));
+    const next = offerPageReducer(pending, postReview.rejected(new Error('Request failed'), 'request-1', comment, 'Unable to submit comment'));
 
     expect(next.submittingCommentOfferId).toBeNull();
     expect(next.commentError).toEqual({ offerId: '1', message: 'Unable to submit comment' });
