@@ -26,7 +26,7 @@ const renderRoute = (
   authorizationStatus: AuthorizationStatusType = AuthorizationStatus.Unknown
 ) => {
   window.history.replaceState({}, '', path);
-  const store = createTestStore(authorizationStatus);
+  const store = createTestStore({ authorizationStatus });
 
   return render(
     <Provider store={store}>
