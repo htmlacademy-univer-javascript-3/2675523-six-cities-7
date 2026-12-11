@@ -2,6 +2,15 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { type Offer } from '../../types/offer';
+import {
+  DEFAULT_MAP_ZOOM,
+  MAP_BOUNDS_PADDING,
+  MAP_MARKER_ICON_ANCHOR,
+  MAP_MARKER_ICON_SIZE,
+  MAP_START_CENTER,
+  MIN_MAP_OFFERS_FOR_BOUNDS,
+  SINGLE_ITEM_COUNT,
+} from '../../constants';
 
 type MapProps = {
   offers: Offer[];
@@ -9,18 +18,16 @@ type MapProps = {
   className?: string;
 };
 
-const amsterdamCenter: L.LatLngExpression = [52.374, 4.9];
-
-const defaultMarkerIcon = L.icon({
+const DEFAULT_MARKER_ICON = L.icon({
   iconUrl: '/img/pin.svg',
-  iconSize: [27, 39],
-  iconAnchor: [13, 39],
+  iconSize: MAP_MARKER_ICON_SIZE,
+  iconAnchor: MAP_MARKER_ICON_ANCHOR,
 });
 
-const activeMarkerIcon = L.icon({
+const ACTIVE_MARKER_ICON = L.icon({
   iconUrl: '/img/pin-active.svg',
-  iconSize: [27, 39],
-  iconAnchor: [13, 39],
+  iconSize: MAP_MARKER_ICON_SIZE,
+  iconAnchor: MAP_MARKER_ICON_ANCHOR,
 });
 
 function OffersMap({ offers, activeOfferId = null, className = 'cities__map map' }: MapProps) {
@@ -36,7 +43,8 @@ function OffersMap({ offers, activeOfferId = null, className = 'cities__map map'
       return;
     }
 
-    const map = L.map(container).setView(amsterdamCenter, 13);
+    const markers = markersRef.current;
+    const map = L.map(container).setView(MAP_START_CENTER, DEFAULT_MAP_ZOOM);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
@@ -46,7 +54,7 @@ function OffersMap({ offers, activeOfferId = null, className = 'cities__map map'
     markerLayerRef.current = markerLayer;
 
     return () => {
-      markersRef.current.clear();
+      markers.clear();
       markerLayer.remove();
       map.remove();
       markerLayerRef.current = null;
@@ -68,21 +76,21 @@ function OffersMap({ offers, activeOfferId = null, className = 'cities__map map'
       const marker = L.marker(
         [offer.location.latitude, offer.location.longitude],
         {
-          icon: defaultMarkerIcon,
+          icon: DEFAULT_MARKER_ICON,
           title: offer.title,
           alt: offer.title,
         }
       );
-      markersRef.current.set(offer.id, marker);
+      markersRef.current.set(offer.offerId, marker);
       markerLayer.addLayer(marker);
     });
 
-    if (offers.length > 1) {
+    if (offers.length >= MIN_MAP_OFFERS_FOR_BOUNDS) {
       const bounds = L.latLngBounds(offers.map((offer) => L.latLng(offer.location.latitude, offer.location.longitude)));
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-    } else if (offers.length === 1) {
+      map.fitBounds(bounds, { padding: MAP_BOUNDS_PADDING, maxZoom: DEFAULT_MAP_ZOOM });
+    } else if (offers.length === SINGLE_ITEM_COUNT) {
       const { latitude, longitude } = offers[0].location;
-      map.setView([latitude, longitude], 13);
+      map.setView([latitude, longitude], DEFAULT_MAP_ZOOM);
     }
   }, [offers]);
 
@@ -90,11 +98,11 @@ function OffersMap({ offers, activeOfferId = null, className = 'cities__map map'
     const previousActiveOfferId = previousActiveOfferIdRef.current;
 
     if (previousActiveOfferId !== activeOfferId && previousActiveOfferId) {
-      markersRef.current.get(previousActiveOfferId)?.setIcon(defaultMarkerIcon);
+      markersRef.current.get(previousActiveOfferId)?.setIcon(DEFAULT_MARKER_ICON);
     }
 
     if (activeOfferId) {
-      markersRef.current.get(activeOfferId)?.setIcon(activeMarkerIcon);
+      markersRef.current.get(activeOfferId)?.setIcon(ACTIVE_MARKER_ICON);
     }
 
     previousActiveOfferIdRef.current = activeOfferId;

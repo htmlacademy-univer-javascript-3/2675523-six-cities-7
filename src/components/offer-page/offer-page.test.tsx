@@ -5,7 +5,8 @@ import { screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import OfferPage from './offer-page';
 import { AuthorizationStatus } from '../../types/authorization-status';
-import { serverOfferDetails, serverOfferPreview, serverReview } from '../../tests/fixtures';
+import { INITIAL_STATE } from '../../store/reducer';
+import { SERVER_OFFER_DETAILS, SERVER_OFFER_PREVIEW, SERVER_REVIEW } from '../../tests/fixtures';
 import { renderWithProviders } from '../../tests/test-utils';
 
 vi.mock('../map/map', () => ({
@@ -15,22 +16,25 @@ vi.mock('../map/map', () => ({
 function OfferPageRoute() {
   return (
     <Routes>
-      <Route path="/offer/:id" element={<OfferPage />} />
+      <Route path="/offer/:offerId" element={<OfferPage />} />
     </Routes>
   );
 }
 
 describe('OfferPage', () => {
   it('loads and renders offer details, reviews and the authenticated review form', async () => {
-    const api = axios.create();
-    const mock = new MockAdapter(api);
-    mock.onGet('/offers/1').reply(200, serverOfferDetails);
-    mock.onGet('/offers/1/nearby').reply(200, [{ ...serverOfferPreview, id: 2, title: 'Nearby apartment' }]);
-    mock.onGet('/comments/1').reply(200, [serverReview]);
+    const apiClient = axios.create();
+    const mock = new MockAdapter(apiClient);
+    mock.onGet('/offers/1').reply(200, SERVER_OFFER_DETAILS);
+    mock.onGet('/offers/1/nearby').reply(200, [{ ...SERVER_OFFER_PREVIEW, id: 2, title: 'Nearby apartment' }]);
+    mock.onGet('/comments/1').reply(200, [SERVER_REVIEW]);
     renderWithProviders(<OfferPageRoute />, {
-      authorizationStatus: AuthorizationStatus.Auth,
+      authorizationStatus: AuthorizationStatus.Authenticated,
       initialPath: '/offer/1',
-      api,
+      apiClient,
+      preloadedState: {
+        user: { ...INITIAL_STATE.user, profile: { email: 'traveler@example.com' } },
+      },
     });
 
     expect(await screen.findByRole('heading', { name: 'Cozy Amsterdam apartment' })).toBeInTheDocument();
@@ -45,13 +49,13 @@ describe('OfferPage', () => {
   });
 
   it('renders the not-found page when the requested offer does not exist', async () => {
-    const api = axios.create();
-    const mock = new MockAdapter(api);
+    const apiClient = axios.create();
+    const mock = new MockAdapter(apiClient);
     mock.onGet('/offers/404').reply(404);
     renderWithProviders(<OfferPageRoute />, {
-      authorizationStatus: AuthorizationStatus.NoAuth,
+      authorizationStatus: AuthorizationStatus.Unauthenticated,
       initialPath: '/offer/404',
-      api,
+      apiClient,
     });
 
     expect(await screen.findByRole('heading', { name: '404 Not Found' })).toBeInTheDocument();
@@ -59,15 +63,15 @@ describe('OfferPage', () => {
   });
 
   it('displays a request error with a link back to the main page', async () => {
-    const api = axios.create();
-    const mock = new MockAdapter(api);
-    mock.onGet('/offers/1').reply(200, serverOfferDetails);
+    const apiClient = axios.create();
+    const mock = new MockAdapter(apiClient);
+    mock.onGet('/offers/1').reply(200, SERVER_OFFER_DETAILS);
     mock.onGet('/offers/1/nearby').reply(503);
     mock.onGet('/comments/1').reply(200, []);
     renderWithProviders(<OfferPageRoute />, {
-      authorizationStatus: AuthorizationStatus.NoAuth,
+      authorizationStatus: AuthorizationStatus.Unauthenticated,
       initialPath: '/offer/1',
-      api,
+      apiClient,
     });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load this offer');

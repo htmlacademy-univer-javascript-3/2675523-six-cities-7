@@ -4,10 +4,10 @@ import { Provider } from 'react-redux';
 import App from './components/app/app';
 import store from './store';
 import { fetchOffers } from './store/api-actions';
-import { checkAuth } from './store/auth-actions';
+import { checkAuthorization } from './store/authorization-actions';
 
 store.dispatch(fetchOffers());
-store.dispatch(checkAuth());
+store.dispatch(checkAuthorization());
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement

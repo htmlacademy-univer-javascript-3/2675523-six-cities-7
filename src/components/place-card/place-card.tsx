@@ -1,6 +1,15 @@
 import { Link } from 'react-router-dom';
 import { type Offer } from '../../types/offer';
 import FavoriteButton from '../favorite-button/favorite-button';
+import {
+  FAVORITES_CARD_IMAGE_HEIGHT,
+  FAVORITES_CARD_IMAGE_WIDTH,
+  FAVORITE_BUTTON_ICON_HEIGHT,
+  FAVORITE_BUTTON_ICON_WIDTH,
+  PLACE_CARD_IMAGE_HEIGHT,
+  PLACE_CARD_IMAGE_WIDTH,
+  RATING_STEP_PERCENTAGE,
+} from '../../constants';
 
 type PlaceCardProps = {
   offer: Offer;
@@ -30,7 +39,7 @@ function PlaceCard({
   const cardClass = cardClassByType[cardType];
   const imageWrapperClass = imageWrapperClassByType[cardType];
   const infoClass = cardType === 'favorites' ? 'favorites__card-info' : '';
-  const ratingWidth = Math.round(offer.rating) * 20;
+  const ratingWidth = Math.round(offer.rating) * RATING_STEP_PERCENTAGE;
   const offerTypeLabel = `${offer.type[0].toUpperCase()}${offer.type.slice(1)}`;
 
   return (
@@ -46,12 +55,12 @@ function PlaceCard({
         </div>
       )}
       <div className={`${imageWrapperClass} place-card__image-wrapper`}>
-        <Link to={`/offer/${offer.id}`}>
+        <Link to={`/offer/${offer.offerId}`}>
           <img
             className="place-card__image"
             src={offer.previewImage}
-            width={cardType === 'favorites' ? '150' : '260'}
-            height={cardType === 'favorites' ? '110' : '200'}
+            width={cardType === 'favorites' ? FAVORITES_CARD_IMAGE_WIDTH : PLACE_CARD_IMAGE_WIDTH}
+            height={cardType === 'favorites' ? FAVORITES_CARD_IMAGE_HEIGHT : PLACE_CARD_IMAGE_HEIGHT}
             alt={offer.title}
           />
         </Link>
@@ -63,13 +72,13 @@ function PlaceCard({
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
           <FavoriteButton
-            offerId={offer.id}
+            offerId={offer.offerId}
             isFavorite={offer.isFavorite}
             buttonClassName="place-card__bookmark-button"
             activeClassName="place-card__bookmark-button--active"
             iconClassName="place-card__bookmark-icon"
-            iconWidth={18}
-            iconHeight={19}
+            iconWidth={FAVORITE_BUTTON_ICON_WIDTH}
+            iconHeight={FAVORITE_BUTTON_ICON_HEIGHT}
           />
         </div>
         <div className="place-card__rating rating">
@@ -78,7 +87,7 @@ function PlaceCard({
             <span className="visually-hidden">Rating: {offer.rating}</span>
           </div>
         </div>
-        <h2 className="place-card__name"><Link to={`/offer/${offer.id}`}>{offer.title}</Link></h2>
+        <h2 className="place-card__name"><Link to={`/offer/${offer.offerId}`}>{offer.title}</Link></h2>
         <p className="place-card__type">{offerTypeLabel}</p>
       </div>
     </article>

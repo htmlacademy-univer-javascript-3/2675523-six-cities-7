@@ -13,8 +13,8 @@ import ReviewForm from './review-form/review-form';
 import SortingOptions from './sorting-options/sorting-options';
 import { saveToken } from '../services/token';
 import { AuthorizationStatus } from '../types/authorization-status';
-import { initialState } from '../store/reducer';
-import { makeOffer, serverOfferPreview, serverReview } from '../tests/fixtures';
+import { INITIAL_STATE } from '../store/reducer';
+import { makeOffer, SERVER_OFFER_PREVIEW, SERVER_REVIEW } from '../tests/fixtures';
 import { renderWithProviders } from '../tests/test-utils';
 
 vi.mock('../services/token', () => ({
@@ -68,7 +68,7 @@ describe('component interactions', () => {
         />
         <LocationProbe />
       </>,
-      { authorizationStatus: AuthorizationStatus.NoAuth }
+      { authorizationStatus: AuthorizationStatus.Unauthenticated }
     );
 
     await user.click(screen.getByRole('button', { name: 'Add to bookmarks' }));
@@ -78,10 +78,10 @@ describe('component interactions', () => {
 
   it('dispatches a favorite status update for an authorized user', async () => {
     const user = userEvent.setup();
-    const api = axios.create();
-    const mock = new MockAdapter(api);
-    mock.onPost('/favorite/1/1').reply(200, { ...serverOfferPreview, isFavorite: true });
-    const offer = makeOffer({ id: '1' });
+    const apiClient = axios.create();
+    const mock = new MockAdapter(apiClient);
+    mock.onPost('/favorite/1/1').reply(200, { ...SERVER_OFFER_PREVIEW, isFavorite: true });
+    const offer = makeOffer({ offerId: '1' });
     const { store } = renderWithProviders(
       <FavoriteButton
         offerId="1"
@@ -93,10 +93,10 @@ describe('component interactions', () => {
         iconHeight={19}
       />,
       {
-        authorizationStatus: AuthorizationStatus.Auth,
-        api,
+        authorizationStatus: AuthorizationStatus.Authenticated,
+        apiClient,
         preloadedState: {
-          catalog: { ...initialState.catalog, offers: [offer] },
+          catalog: { ...INITIAL_STATE.catalog, offers: [offer] },
         },
       }
     );
@@ -108,11 +108,36 @@ describe('component interactions', () => {
     mock.restore();
   });
 
+  it('shows a message when the server cannot update a favorite', async () => {
+    const user = userEvent.setup();
+    const apiClient = axios.create();
+    const mock = new MockAdapter(apiClient);
+    mock.onPost('/favorite/1/1').reply(503);
+    renderWithProviders(
+      <FavoriteButton
+        offerId="1"
+        isFavorite={false}
+        buttonClassName="bookmark"
+        activeClassName="bookmark--active"
+        iconClassName="bookmark__icon"
+        iconWidth={18}
+        iconHeight={19}
+      />,
+      { authorizationStatus: AuthorizationStatus.Authenticated, apiClient }
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Add to bookmarks' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to update saved places');
+    expect(screen.getByRole('button', { name: 'Add to bookmarks' })).toBeEnabled();
+    mock.restore();
+  });
+
   it('navigates from a place card to the offer route', async () => {
     const user = userEvent.setup();
     renderWithProviders(
       <>
-        <PlaceCard offer={makeOffer({ id: 'offer-42' })} />
+        <PlaceCard offer={makeOffer({ offerId: 'offer-42' })} />
         <LocationProbe />
       </>
     );
@@ -126,7 +151,7 @@ describe('component interactions', () => {
   it('marks an offer card active while the pointer is over it', async () => {
     const user = userEvent.setup();
     renderWithProviders(
-      <OffersList offers={[makeOffer({ id: 'offer-1' })]} />
+      <OffersList offers={[makeOffer({ offerId: 'offer-1' })]} />
     );
     const card = screen.getByRole('article');
 
@@ -139,17 +164,17 @@ describe('component interactions', () => {
 
   it('submits a review and resets the form after success', async () => {
     const user = userEvent.setup();
-    const api = axios.create();
-    const mock = new MockAdapter(api);
+    const apiClient = axios.create();
+    const mock = new MockAdapter(apiClient);
     const comment = 'This apartment was very comfortable and the host was kind.';
     mock.onPost('/comments/1', { comment, rating: 5 }).reply(200, {
-      ...serverReview,
+      ...SERVER_REVIEW,
       comment,
       rating: 5,
     });
     renderWithProviders(
       <ReviewForm offerId="1" isSubmitting={false} errorMessage={null} />,
-      { api }
+      { apiClient }
     );
 
     await user.click(screen.getAllByRole('radio')[0]);
@@ -166,8 +191,8 @@ describe('component interactions', () => {
 
   it('submits login credentials and redirects after successful authentication', async () => {
     const user = userEvent.setup();
-    const api = axios.create();
-    const mock = new MockAdapter(api);
+    const apiClient = axios.create();
+    const mock = new MockAdapter(apiClient);
     mock.onPost('/login', { email: 'guest@example.com', password: 'Password1' }).reply(200, {
       email: 'guest@example.com',
       avatarUrl: '/img/guest.jpg',
@@ -179,9 +204,9 @@ describe('component interactions', () => {
         <LocationProbe />
       </>,
       {
-        authorizationStatus: AuthorizationStatus.NoAuth,
+        authorizationStatus: AuthorizationStatus.Unauthenticated,
         initialPath: '/login',
-        api,
+        apiClient,
       }
     );
 
@@ -189,10 +214,48 @@ describe('component interactions', () => {
     await user.type(screen.getByPlaceholderText('Password'), 'Password1');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    await waitFor(() => expect(store.getState().user.authorizationStatus).toBe(AuthorizationStatus.Auth));
+    await waitFor(() => expect(store.getState().user.authorizationStatus).toBe(AuthorizationStatus.Authenticated));
     expect(screen.getByTestId('current-path')).toHaveTextContent('/');
     expect(saveToken).toHaveBeenCalledWith('test-token');
     expect(mock.history.post[0].url).toBe('/login');
     mock.restore();
+  });
+
+  it('displays an error after the server rejects login credentials', async () => {
+    const user = userEvent.setup();
+    const apiClient = axios.create();
+    const mock = new MockAdapter(apiClient);
+    mock.onPost('/login').reply(401);
+    renderWithProviders(<LoginPage />, {
+      authorizationStatus: AuthorizationStatus.Unauthenticated,
+      initialPath: '/login',
+      apiClient,
+    });
+
+    await user.type(screen.getByPlaceholderText('Email'), 'guest@example.com');
+    await user.type(screen.getByPlaceholderText('Password'), 'Password1');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The email or password is incorrect.');
+    mock.restore();
+  });
+
+  it('selects a random quick city and applies it before navigating home', async () => {
+    const user = userEvent.setup();
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const { store } = renderWithProviders(
+      <>
+        <LoginPage />
+        <LocationProbe />
+      </>,
+      { authorizationStatus: AuthorizationStatus.Unauthenticated, initialPath: '/login' }
+    );
+
+    expect(screen.getByRole('link', { name: 'Amsterdam' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Amsterdam' }));
+
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/');
+    expect(store.getState().catalog.city).toBe('Amsterdam');
+    randomSpy.mockRestore();
   });
 });

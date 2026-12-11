@@ -1,3 +1,5 @@
+import { type MouseEvent } from 'react';
+
 type CitiesListProps = {
   cities: string[];
   currentCity: string;
@@ -5,6 +7,11 @@ type CitiesListProps = {
 };
 
 function CitiesList({ cities, currentCity, onCityClick }: CitiesListProps) {
+  const handleCityTabClick = (event: MouseEvent<HTMLAnchorElement>, city: string) => {
+    event.preventDefault();
+    onCityClick(city);
+  };
+
   return (
     <ul className="locations__list tabs__list">
       {cities.map((city) => (
@@ -12,10 +19,7 @@ function CitiesList({ cities, currentCity, onCityClick }: CitiesListProps) {
           <a
             className={`locations__item-link tabs__item${city === currentCity ? ' tabs__item--active' : ''}`}
             href="#"
-            onClick={(event) => {
-              event.preventDefault();
-              onCityClick(city);
-            }}
+            onClick={(event) => handleCityTabClick(event, city)}
           >
             <span>{city}</span>
           </a>

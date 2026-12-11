@@ -3,7 +3,7 @@ import { changeFavoriteStatus } from './api-actions';
 import { fetchOfferPage, postReview } from './offer-page-actions';
 import { type OfferPageState } from '../types/offer-page';
 
-export const initialOfferPageState: OfferPageState = {
+export const INITIAL_OFFER_PAGE_STATE: OfferPageState = {
   data: null,
   isLoading: false,
   isNotFound: false,
@@ -14,7 +14,7 @@ export const initialOfferPageState: OfferPageState = {
   commentError: null,
 };
 
-const offerPageReducer = createReducer(initialOfferPageState, (builder) => {
+const offerPageReducer = createReducer(INITIAL_OFFER_PAGE_STATE, (builder) => {
   builder
     .addCase(fetchOfferPage.pending, (state, action) => {
       state.data = null;
@@ -47,7 +47,7 @@ const offerPageReducer = createReducer(initialOfferPageState, (builder) => {
       state.commentError = null;
     })
     .addCase(postReview.fulfilled, (state, action) => {
-      if (state.data?.offer.id === action.meta.arg.offerId) {
+      if (state.data?.offer.offerId === action.meta.arg.offerId) {
         state.data.reviews.unshift(action.payload);
       }
 
@@ -68,11 +68,11 @@ const offerPageReducer = createReducer(initialOfferPageState, (builder) => {
     .addCase(changeFavoriteStatus.fulfilled, (state, action) => {
       const updatedOffer = action.payload;
 
-      if (state.data?.offer.id === updatedOffer.id) {
+      if (state.data?.offer.offerId === updatedOffer.offerId) {
         state.data.offer.isFavorite = updatedOffer.isFavorite;
       }
 
-      const nearbyOffer = state.data?.nearbyOffers.find((offer) => offer.id === updatedOffer.id);
+      const nearbyOffer = state.data?.nearbyOffers.find((offer) => offer.offerId === updatedOffer.offerId);
       if (nearbyOffer) {
         nearbyOffer.isFavorite = updatedOffer.isFavorite;
       }

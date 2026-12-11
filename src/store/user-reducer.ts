@@ -1,44 +1,51 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { setAuthorizationStatus, setUserInfo } from './action';
-import { checkAuth, login } from './auth-actions';
+import { setAuthorizationStatus, setUserProfile } from './action';
+import { checkAuthorization, login } from './authorization-actions';
 import { AuthorizationStatus, type AuthorizationStatus as AuthorizationStatusType } from '../types/authorization-status';
-import { type UserInfo } from '../types/user';
+import { type UserProfile } from '../types/user';
 
 export type UserState = {
   authorizationStatus: AuthorizationStatusType;
-  info: UserInfo | null;
+  profile: UserProfile | null;
+  loginError: string | null;
 };
 
-export const initialUserState: UserState = {
+export const INITIAL_USER_STATE: UserState = {
   authorizationStatus: AuthorizationStatus.Unknown,
-  info: null,
+  profile: null,
+  loginError: null,
 };
 
-const userReducer = createReducer(initialUserState, (builder) => {
+const userReducer = createReducer(INITIAL_USER_STATE, (builder) => {
   builder
     .addCase(setAuthorizationStatus, (state, action) => {
       state.authorizationStatus = action.payload;
     })
-    .addCase(setUserInfo, (state, action) => {
-      state.info = action.payload;
+    .addCase(setUserProfile, (state, action) => {
+      state.profile = action.payload;
     })
-    .addCase(checkAuth.pending, (state) => {
+    .addCase(checkAuthorization.pending, (state) => {
       state.authorizationStatus = AuthorizationStatus.Unknown;
     })
-    .addCase(checkAuth.fulfilled, (state, action) => {
-      state.info = action.payload;
+    .addCase(checkAuthorization.fulfilled, (state, action) => {
+      state.profile = action.payload;
     })
-    .addCase(checkAuth.rejected, (state) => {
-      state.authorizationStatus = AuthorizationStatus.NoAuth;
-      state.info = null;
+    .addCase(checkAuthorization.rejected, (state) => {
+      state.authorizationStatus = AuthorizationStatus.Unauthenticated;
+      state.profile = null;
+    })
+    .addCase(login.pending, (state) => {
+      state.loginError = null;
     })
     .addCase(login.fulfilled, (state, action) => {
-      state.authorizationStatus = AuthorizationStatus.Auth;
-      state.info = action.payload;
+      state.authorizationStatus = AuthorizationStatus.Authenticated;
+      state.profile = action.payload;
+      state.loginError = null;
     })
-    .addCase(login.rejected, (state) => {
-      state.authorizationStatus = AuthorizationStatus.NoAuth;
-      state.info = null;
+    .addCase(login.rejected, (state, action) => {
+      state.authorizationStatus = AuthorizationStatus.Unauthenticated;
+      state.profile = null;
+      state.loginError = action.payload ?? action.error.message ?? 'Unable to sign in';
     });
 });
 
