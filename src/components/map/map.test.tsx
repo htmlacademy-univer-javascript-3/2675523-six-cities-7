@@ -99,7 +99,7 @@ describe('OffersMap', () => {
   });
 
   it('creates markers, fits them in view and highlights the active offer', () => {
-    const offers = [makeOffer({ id: 'offer-1' }), makeOffer({ id: 'offer-2' })];
+    const offers = [makeOffer({ offerId: 'offer-1' }), makeOffer({ offerId: 'offer-2' })];
     const { unmount } = render(<OffersMap offers={offers} activeOfferId="offer-1" />);
 
     expect(screen.getByRole('region', { name: 'Map of rental offers' })).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe('OffersMap', () => {
   });
 
   it('centers the map on the single offer', () => {
-    const offer = makeOffer({ id: 'offer-1' });
+    const offer = makeOffer({ offerId: 'offer-1' });
     render(<OffersMap offers={[offer]} />);
 
     expect(leaflet.setView).toHaveBeenCalledWith([offer.location.latitude, offer.location.longitude], 13);

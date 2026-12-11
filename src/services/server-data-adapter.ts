@@ -3,7 +3,7 @@ import { type ServerOfferDetails, type ServerOfferPreview, type ServerReview } f
 import { type Review } from '../types/review';
 
 export const adaptOfferPreview = (serverOffer: ServerOfferPreview): Offer => ({
-  id: String(serverOffer.id),
+  offerId: String(serverOffer.id),
   title: serverOffer.title,
   type: serverOffer.type,
   price: serverOffer.price,
@@ -29,7 +29,7 @@ export const adaptOfferDetails = (serverOffer: ServerOfferDetails): OfferDetails
 });
 
 export const adaptReview = (serverReview: ServerReview): Review => ({
-  id: String(serverReview.id),
+  reviewId: String(serverReview.id),
   date: serverReview.date,
   user: {
     name: serverReview.user.name,

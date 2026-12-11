@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { SORT_TYPES, type SortType } from '../../types/sort-type';
+import { SORTING_ARROW_HEIGHT, SORTING_ARROW_WIDTH } from '../../constants';
 
 type SortingOptionsProps = {
   sortType: SortType;
@@ -8,19 +9,35 @@ type SortingOptionsProps = {
 
 function SortingOptions({ sortType, onSortTypeChange }: SortingOptionsProps) {
   const [isOpened, setIsOpened] = useState(false);
+  const handleSortingFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+  };
+  const handleSortMenuButtonClick = () => {
+    setIsOpened((opened) => !opened);
+  };
+  const handleSortOptionClick = (nextSortType: SortType) => {
+    onSortTypeChange(nextSortType);
+    setIsOpened(false);
+  };
+  const handleSortOptionKeyDown = (event: KeyboardEvent<HTMLLIElement>, nextSortType: SortType) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleSortOptionClick(nextSortType);
+    }
+  };
 
   return (
-    <form className="places__sorting" onSubmit={(event) => event.preventDefault()}>
+    <form className="places__sorting" onSubmit={handleSortingFormSubmit}>
       <span className="places__sorting-caption">Sort by</span>
       <button
         className="places__sorting-type button"
         type="button"
         aria-haspopup="listbox"
         aria-expanded={isOpened}
-        onClick={() => setIsOpened((opened) => !opened)}
+        onClick={handleSortMenuButtonClick}
       >
         {sortType}
-        <svg className="places__sorting-arrow" width="7" height="4">
+        <svg className="places__sorting-arrow" width={SORTING_ARROW_WIDTH} height={SORTING_ARROW_HEIGHT}>
           <use xlinkHref="#icon-arrow-select" />
         </svg>
       </button>
@@ -32,17 +49,8 @@ function SortingOptions({ sortType, onSortTypeChange }: SortingOptionsProps) {
             role="option"
             aria-selected={option === sortType}
             tabIndex={0}
-            onClick={() => {
-              onSortTypeChange(option);
-              setIsOpened(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                onSortTypeChange(option);
-                setIsOpened(false);
-              }
-            }}
+            onClick={() => handleSortOptionClick(option)}
+            onKeyDown={(event) => handleSortOptionKeyDown(event, option)}
           >
             {option}
           </li>

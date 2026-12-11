@@ -1,0 +1,42 @@
+export const CITIES = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseldorf'];
+
+export const MIN_REVIEW_LENGTH = 50;
+export const MAX_REVIEW_LENGTH = 300;
+export const MAX_REVIEWS_COUNT = 10;
+export const MAX_OFFER_IMAGES_COUNT = 6;
+export const MAX_NEARBY_OFFERS_COUNT = 3;
+export const MAX_RATING = 5;
+export const RATING_STEP_PERCENTAGE = 100 / MAX_RATING;
+export const SINGLE_ITEM_COUNT = 1;
+export const NO_RATING = 0;
+export const NOT_FOUND_INDEX = -1;
+
+export const DEFAULT_MAP_ZOOM = 13;
+export const MIN_MAP_OFFERS_FOR_BOUNDS = 2;
+export const MAP_START_CENTER: [number, number] = [52.374, 4.9];
+export const MAP_MARKER_ICON_SIZE: [number, number] = [27, 39];
+export const MAP_MARKER_ICON_ANCHOR: [number, number] = [13, 39];
+export const MAP_BOUNDS_PADDING: [number, number] = [40, 40];
+
+export const PLACE_CARD_IMAGE_WIDTH = 260;
+export const PLACE_CARD_IMAGE_HEIGHT = 200;
+export const FAVORITES_CARD_IMAGE_WIDTH = 150;
+export const FAVORITES_CARD_IMAGE_HEIGHT = 110;
+export const FAVORITE_BUTTON_ICON_WIDTH = 18;
+export const FAVORITE_BUTTON_ICON_HEIGHT = 19;
+export const OFFER_FAVORITE_BUTTON_ICON_WIDTH = 31;
+export const OFFER_FAVORITE_BUTTON_ICON_HEIGHT = 33;
+export const HEADER_AVATAR_SIZE = 20;
+export const HOST_AVATAR_SIZE = 74;
+export const REVIEW_AVATAR_SIZE = 54;
+export const REVIEW_STAR_WIDTH = 37;
+export const REVIEW_STAR_HEIGHT = 33;
+export const HEADER_LOGO_WIDTH = 81;
+export const HEADER_LOGO_HEIGHT = 41;
+export const FOOTER_LOGO_WIDTH = 64;
+export const FOOTER_LOGO_HEIGHT = 33;
+export const SORTING_ARROW_WIDTH = 7;
+export const SORTING_ARROW_HEIGHT = 4;
+export const UNAUTHORIZED_STATUS_CODE = 401;
+export const NOT_FOUND_STATUS_CODE = 404;
+export const NETWORK_ERROR_STATUS_CODE = 0;

@@ -16,7 +16,7 @@ function PrivateRoute({ children }: PrivateRouteProps) {
     return <Spinner />;
   }
 
-  return authorizationStatus === AuthorizationStatus.Auth ? children : <Navigate to="/login" replace />;
+  return authorizationStatus === AuthorizationStatus.Authenticated ? children : <Navigate to="/login" replace />;
 }
 
 export default PrivateRoute;

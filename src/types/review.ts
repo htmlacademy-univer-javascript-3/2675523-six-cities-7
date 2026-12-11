@@ -1,5 +1,5 @@
 export type Review = {
-  id: string;
+  reviewId: string;
   user: {
     name: string;
     avatarUrl: string;

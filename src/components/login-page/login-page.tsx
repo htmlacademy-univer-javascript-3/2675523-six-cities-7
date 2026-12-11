@@ -1,16 +1,22 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { Navigate } from 'react-router-dom';
-import { type FormEvent } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
 import { type AppDispatch, type RootState } from '../../store';
-import { login } from '../../store/auth-actions';
+import { login } from '../../store/authorization-actions';
+import { changeCity } from '../../store/action';
+import { CITIES } from '../../constants';
 import { AuthorizationStatus } from '../../types/authorization-status';
 import Spinner from '../spinner/spinner';
+import PageHeader from '../page-header/page-header';
 
 function LoginPage() {
   const dispatch = useDispatch<AppDispatch>();
   const authorizationStatus = useSelector((state: RootState) => state.user.authorizationStatus);
+  const loginError = useSelector((state: RootState) => state.user.loginError);
+  const [quickCity] = useState(() => CITIES[Math.floor(Math.random() * CITIES.length)]);
+  const handleQuickCityLinkClick = () => dispatch(changeCity(quickCity));
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleLoginFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get('email'));
@@ -19,7 +25,7 @@ function LoginPage() {
     dispatch(login({ email, password }));
   };
 
-  if (authorizationStatus === AuthorizationStatus.Auth) {
+  if (authorizationStatus === AuthorizationStatus.Authenticated) {
     return <Navigate to="/" replace />;
   }
 
@@ -29,39 +35,34 @@ function LoginPage() {
 
   return (
     <div className="page page--gray page--login">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <a className="header__logo-link" href="/">
-                <img className="header__logo" src="/markup/img/logo.svg" alt="6 cities logo" width="81" height="41" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </header>
+      <PageHeader />
 
       <main className="page__main page__main--login">
         <div className="page__login-container container">
           <section className="login">
             <h1 className="login__title">Sign in</h1>
-            <form className="login__form form" onSubmit={handleSubmit}>
+            <form className="login__form form" onSubmit={handleLoginFormSubmit}>
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden">E-mail</label>
-                <input className="login__input form__input" type="email" name="email" placeholder="Email" required />
+                <label className="visually-hidden" htmlFor="email">E-mail</label>
+                <input className="login__input form__input" id="email" type="email" name="email" placeholder="Email" required />
               </div>
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden">Password</label>
-                <input className="login__input form__input" type="password" name="password" placeholder="Password" pattern="(?=.*[A-Za-z])(?=.*\d)\S+" required />
+                <label className="visually-hidden" htmlFor="password">Password</label>
+                <input className="login__input form__input" id="password" type="password" name="password" placeholder="Password" pattern="(?=.*[A-Za-z])(?=.*[0-9]).+" required />
               </div>
               <button className="login__submit form__submit button" type="submit">Sign in</button>
+              {loginError && <p role="alert">{loginError}</p>}
             </form>
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <a className="locations__item-link" href="#">
-                <span>Amsterdam</span>
-              </a>
+              <Link
+                className="locations__item-link"
+                to="/"
+                onClick={handleQuickCityLinkClick}
+              >
+                <span>{quickCity}</span>
+              </Link>
             </div>
           </section>
         </div>

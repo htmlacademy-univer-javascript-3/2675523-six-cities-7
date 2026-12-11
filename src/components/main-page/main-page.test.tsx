@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import MainPage from './main-page';
 import { dropToken } from '../../services/token';
 import { AuthorizationStatus } from '../../types/authorization-status';
-import { initialState } from '../../store/reducer';
+import { INITIAL_STATE } from '../../store/reducer';
 import { makeOffer } from '../../tests/fixtures';
 import { renderWithProviders } from '../../tests/test-utils';
 
@@ -20,7 +20,7 @@ vi.mock('../../services/token', () => ({
 describe('MainPage', () => {
   it('renders an empty state for a city without offers', () => {
     renderWithProviders(<MainPage />, {
-      authorizationStatus: AuthorizationStatus.NoAuth,
+      authorizationStatus: AuthorizationStatus.Unauthenticated,
     });
 
     expect(screen.getByText('No places to stay available')).toBeInTheDocument();
@@ -31,14 +31,14 @@ describe('MainPage', () => {
   it('filters by city and sorts the visible offers after user selection', async () => {
     const user = userEvent.setup();
     const offers = [
-      makeOffer({ id: 'paris-1', title: 'Paris flat', city: 'Paris', price: 140 }),
-      makeOffer({ id: 'amsterdam-1', title: 'Amsterdam penthouse', city: 'Amsterdam', price: 160 }),
-      makeOffer({ id: 'amsterdam-2', title: 'Amsterdam studio', city: 'Amsterdam', price: 70 }),
+      makeOffer({ offerId: 'paris-1', title: 'Paris flat', city: 'Paris', price: 140 }),
+      makeOffer({ offerId: 'amsterdam-1', title: 'Amsterdam penthouse', city: 'Amsterdam', price: 160 }),
+      makeOffer({ offerId: 'amsterdam-2', title: 'Amsterdam studio', city: 'Amsterdam', price: 70 }),
     ];
     const { store } = renderWithProviders(<MainPage />, {
-      authorizationStatus: AuthorizationStatus.NoAuth,
+      authorizationStatus: AuthorizationStatus.Unauthenticated,
       preloadedState: {
-        catalog: { ...initialState.catalog, offers },
+        catalog: { ...INITIAL_STATE.catalog, offers },
       },
     });
 
@@ -58,32 +58,44 @@ describe('MainPage', () => {
 
   it('shows the loading state while offers are being fetched', () => {
     renderWithProviders(<MainPage />, {
-      authorizationStatus: AuthorizationStatus.NoAuth,
+      authorizationStatus: AuthorizationStatus.Unauthenticated,
       preloadedState: {
-        catalog: { ...initialState.catalog, isOffersLoading: true },
+        catalog: { ...INITIAL_STATE.catalog, isOffersLoading: true },
       },
     });
 
     expect(screen.getByRole('status', { name: 'Loading offers' })).toBeInTheDocument();
   });
 
+  it('shows an error instead of presenting a failed request as an empty city', () => {
+    renderWithProviders(<MainPage />, {
+      authorizationStatus: AuthorizationStatus.Unauthenticated,
+      preloadedState: {
+        catalog: { ...INITIAL_STATE.catalog, offersError: 'Unable to reach the server.' },
+      },
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Unable to reach the server.');
+    expect(screen.queryByText('No places to stay available')).not.toBeInTheDocument();
+  });
+
   it('signs out the current user', async () => {
     const user = userEvent.setup();
     const { store } = renderWithProviders(<MainPage />, {
-      authorizationStatus: AuthorizationStatus.Auth,
+      authorizationStatus: AuthorizationStatus.Authenticated,
       preloadedState: {
         user: {
-          ...initialState.user,
-          info: { email: 'guest@example.com', avatarUrl: '/img/guest.jpg' },
+          ...INITIAL_STATE.user,
+          profile: { email: 'guest@example.com', avatarUrl: '/img/guest.jpg' },
         },
       },
     });
 
     await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
-    await waitFor(() => expect(store.getState().user.authorizationStatus).toBe(AuthorizationStatus.NoAuth));
+    await waitFor(() => expect(store.getState().user.authorizationStatus).toBe(AuthorizationStatus.Unauthenticated));
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
-    expect(store.getState().user.info).toBeNull();
+    expect(store.getState().user.profile).toBeNull();
     expect(dropToken).toHaveBeenCalledTimes(1);
   });
 });

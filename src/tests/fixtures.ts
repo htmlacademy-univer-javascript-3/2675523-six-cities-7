@@ -3,7 +3,7 @@ import { type Review } from '../types/review';
 import { type ServerOfferDetails, type ServerOfferPreview, type ServerReview } from '../types/server-data';
 
 export const makeOffer = (overrides: Partial<Offer> = {}): Offer => ({
-  id: 'offer-1',
+  offerId: 'offer-1',
   title: 'Cozy Amsterdam apartment',
   type: 'apartment',
   price: 120,
@@ -19,7 +19,7 @@ export const makeOffer = (overrides: Partial<Offer> = {}): Offer => ({
   },
 });
 
-export const serverOfferPreview: ServerOfferPreview = {
+export const SERVER_OFFER_PREVIEW: ServerOfferPreview = {
   id: 1,
   title: 'Cozy Amsterdam apartment',
   type: 'apartment',
@@ -35,8 +35,8 @@ export const serverOfferPreview: ServerOfferPreview = {
   location: { latitude: 52.374, longitude: 4.9, zoom: 13 },
 };
 
-export const serverOfferDetails: ServerOfferDetails = {
-  ...serverOfferPreview,
+export const SERVER_OFFER_DETAILS: ServerOfferDetails = {
+  ...SERVER_OFFER_PREVIEW,
   images: ['/img/apartment-1.jpg', '/img/apartment-2.jpg'],
   description: 'A bright apartment in the city centre.',
   bedrooms: 2,
@@ -49,7 +49,7 @@ export const serverOfferDetails: ServerOfferDetails = {
   },
 };
 
-export const serverReview: ServerReview = {
+export const SERVER_REVIEW: ServerReview = {
   id: 10,
   date: '2024-05-01T10:00:00.000Z',
   user: {
@@ -61,8 +61,8 @@ export const serverReview: ServerReview = {
   comment: 'A lovely place to stay.',
 };
 
-export const review: Review = {
-  id: '10',
+export const REVIEW_FIXTURE: Review = {
+  reviewId: '10',
   user: {
     name: 'Sam',
     avatarUrl: '/img/sam.jpg',

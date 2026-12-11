@@ -1,11 +1,12 @@
 import { type Review as ReviewType } from '../../types/review';
+import { RATING_STEP_PERCENTAGE, REVIEW_AVATAR_SIZE } from '../../constants';
 
 type ReviewProps = {
   review: ReviewType;
 };
 
 function Review({ review }: ReviewProps) {
-  const ratingWidth = Math.round(review.rating) * 20;
+  const ratingWidth = Math.round(review.rating) * RATING_STEP_PERCENTAGE;
   const formattedDate = new Intl.DateTimeFormat('en-US', {
     month: 'long',
     year: 'numeric',
@@ -19,8 +20,8 @@ function Review({ review }: ReviewProps) {
           <img
             className="reviews__avatar user__avatar"
             src={review.user.avatarUrl}
-            width="54"
-            height="54"
+            width={REVIEW_AVATAR_SIZE}
+            height={REVIEW_AVATAR_SIZE}
             alt={`${review.user.name} avatar`}
           />
         </div>
