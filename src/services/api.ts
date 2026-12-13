@@ -1,16 +1,17 @@
 import axios from 'axios';
 import { dropToken, getToken } from './token';
+import { UNAUTHORIZED_STATUS_CODE } from '../constants';
 
 const BACKEND_URL = 'https://14.design.htmlacademy.pro/six-cities';
 const REQUEST_TIMEOUT = 5000;
 
-const createAPI = () => {
-  const api = axios.create({
+const createApiClient = () => {
+  const apiClient = axios.create({
     baseURL: BACKEND_URL,
     timeout: REQUEST_TIMEOUT,
   });
 
-  api.interceptors.request.use((config) => {
+  apiClient.interceptors.request.use((config) => {
     const token = getToken();
 
     if (token) {
@@ -20,10 +21,10 @@ const createAPI = () => {
     return config;
   });
 
-  api.interceptors.response.use(
+  apiClient.interceptors.response.use(
     (response) => response,
     (error: unknown) => {
-      if (axios.isAxiosError(error) && error.response?.status === 401) {
+      if (axios.isAxiosError(error) && error.response?.status === UNAUTHORIZED_STATUS_CODE) {
         dropToken();
       }
 
@@ -31,7 +32,7 @@ const createAPI = () => {
     }
   );
 
-  return api;
+  return apiClient;
 };
 
-export default createAPI;
+export default createApiClient;

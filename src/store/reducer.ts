@@ -1,7 +1,7 @@
 import { combineReducers } from '@reduxjs/toolkit';
-import offersReducer, { initialOffersState } from './offers-reducer';
-import userReducer, { initialUserState } from './user-reducer';
-import offerPageReducer, { initialOfferPageState } from './offer-page-reducer';
+import offersReducer, { INITIAL_OFFERS_STATE } from './offers-reducer';
+import userReducer, { INITIAL_USER_STATE } from './user-reducer';
+import offerPageReducer, { INITIAL_OFFER_PAGE_STATE } from './offer-page-reducer';
 
 const reducer = combineReducers({
   catalog: offersReducer,
@@ -11,10 +11,10 @@ const reducer = combineReducers({
 
 export type State = ReturnType<typeof reducer>;
 
-export const initialState: State = {
-  catalog: initialOffersState,
-  user: initialUserState,
-  offerPage: initialOfferPageState,
+export const INITIAL_STATE: State = {
+  catalog: INITIAL_OFFERS_STATE,
+  user: INITIAL_USER_STATE,
+  offerPage: INITIAL_OFFER_PAGE_STATE,
 };
 
 export default reducer;

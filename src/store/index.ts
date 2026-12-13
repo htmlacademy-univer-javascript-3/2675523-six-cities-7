@@ -1,14 +1,14 @@
 import { configureStore } from '@reduxjs/toolkit';
 import reducer from './reducer';
-import createAPI from '../services/api';
+import createApiClient from '../services/api';
 
-const api = createAPI();
+const API_CLIENT = createApiClient();
 
 const store = configureStore({
   reducer,
   middleware: (getDefaultMiddleware) => getDefaultMiddleware({
     thunk: {
-      extraArgument: api,
+      extraArgument: API_CLIENT,
     },
   }),
 });

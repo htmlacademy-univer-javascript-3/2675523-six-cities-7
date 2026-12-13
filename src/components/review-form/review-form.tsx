@@ -1,7 +1,14 @@
-import { Fragment, useState, type FormEvent } from 'react';
+import { Fragment, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useDispatch } from 'react-redux';
 import { type AppDispatch } from '../../store';
 import { postReview } from '../../store/offer-page-actions';
+import {
+  MAX_REVIEW_LENGTH,
+  MIN_REVIEW_LENGTH,
+  NO_RATING,
+  REVIEW_STAR_HEIGHT,
+  REVIEW_STAR_WIDTH,
+} from '../../constants';
 
 type ReviewFormProps = {
   offerId: string;
@@ -9,48 +16,58 @@ type ReviewFormProps = {
   errorMessage: string | null;
 };
 
-const ratings = [
-  { value: 5, title: 'perfect', id: '5-stars' },
-  { value: 4, title: 'good', id: '4-stars' },
-  { value: 3, title: 'not bad', id: '3-stars' },
-  { value: 2, title: 'badly', id: '2-stars' },
-  { value: 1, title: 'terribly', id: '1-star' },
+const RATINGS = [
+  { value: 5, title: 'perfect', inputId: '5-stars' },
+  { value: 4, title: 'good', inputId: '4-stars' },
+  { value: 3, title: 'not bad', inputId: '3-stars' },
+  { value: 2, title: 'badly', inputId: '2-stars' },
+  { value: 1, title: 'terribly', inputId: '1-star' },
 ];
 
 function ReviewForm({ offerId, isSubmitting, errorMessage }: ReviewFormProps) {
   const dispatch = useDispatch<AppDispatch>();
-  const [rating, setRating] = useState(0);
+  const [rating, setRating] = useState(NO_RATING);
   const [review, setReview] = useState('');
-  const isSubmitDisabled = isSubmitting || rating === 0 || review.length < 50 || review.length > 300;
+  const isSubmitDisabled = isSubmitting
+    || rating === NO_RATING
+    || review.length < MIN_REVIEW_LENGTH
+    || review.length > MAX_REVIEW_LENGTH;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const handleRatingInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setRating(Number(event.currentTarget.value));
+  };
+  const handleReviewTextareaChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    setReview(event.currentTarget.value);
+  };
+
+  function handleReviewFormSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void dispatch(postReview({ offerId, comment: review, rating })).then((result) => {
       if (postReview.fulfilled.match(result)) {
-        setRating(0);
+        setRating(NO_RATING);
         setReview('');
       }
     });
   }
 
   return (
-    <form className="reviews__form form" onSubmit={handleSubmit}>
+    <form className="reviews__form form" onSubmit={handleReviewFormSubmit}>
       <label className="reviews__label form__label" htmlFor="review">Your review</label>
       <div className="reviews__rating-form form__rating">
-        {ratings.map(({ value, title, id }) => (
-          <Fragment key={id}>
+        {RATINGS.map(({ value, title, inputId }) => (
+          <Fragment key={inputId}>
             <input
               className="form__rating-input visually-hidden"
               name="rating"
               value={value}
-              id={id}
+              id={inputId}
               type="radio"
               checked={rating === value}
               disabled={isSubmitting}
-              onChange={() => setRating(value)}
+              onChange={handleRatingInputChange}
             />
-            <label htmlFor={id} className="reviews__rating-label form__rating-label" title={title}>
-              <svg className="form__star-image" width="37" height="33">
+            <label htmlFor={inputId} className="reviews__rating-label form__rating-label" title={title}>
+              <svg className="form__star-image" width={REVIEW_STAR_WIDTH} height={REVIEW_STAR_HEIGHT}>
                 <use xlinkHref="#icon-star" />
               </svg>
             </label>
@@ -62,16 +79,16 @@ function ReviewForm({ offerId, isSubmitting, errorMessage }: ReviewFormProps) {
         id="review"
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
-        minLength={50}
-        maxLength={300}
+        minLength={MIN_REVIEW_LENGTH}
+        maxLength={MAX_REVIEW_LENGTH}
         required
         disabled={isSubmitting}
         value={review}
-        onChange={(event) => setReview(event.currentTarget.value)}
+        onChange={handleReviewTextareaChange}
       />
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
-          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">50 characters</b>.
+          To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">{MIN_REVIEW_LENGTH} characters</b>.
         </p>
         {errorMessage && <p role="alert">{errorMessage}</p>}
         <button className="reviews__submit form__submit button" type="submit" disabled={isSubmitDisabled}>Submit</button>

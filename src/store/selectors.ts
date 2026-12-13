@@ -21,6 +21,14 @@ export const selectSortedCityOffers = createSelector(
 export const selectFavoriteOffers = (state: RootState) => state.catalog.favoriteOffers;
 
 export const selectFavoriteCount = createSelector(
-  [(state: RootState) => state.catalog.offers],
-  (offers) => offers.filter((offer) => offer.isFavorite).length
+  [
+    (state: RootState) => state.catalog.offers,
+    (state: RootState) => state.catalog.favoriteOffers,
+    (state: RootState) => state.catalog.isFavoriteOffersLoaded,
+  ],
+  (offers, favoriteOffers, isFavoriteOffersLoaded) => (
+    isFavoriteOffersLoaded
+      ? favoriteOffers.length
+      : offers.filter((offer) => offer.isFavorite).length
+  )
 );

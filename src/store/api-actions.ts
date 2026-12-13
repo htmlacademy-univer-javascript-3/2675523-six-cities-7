@@ -1,25 +1,49 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { type AxiosInstance } from 'axios';
+import axios, { type AxiosInstance } from 'axios';
 import { type Offer } from '../types/offer';
 import { type ServerOfferPreview } from '../types/server-data';
 import { adaptOfferPreview } from '../services/server-data-adapter';
 
-export const fetchOffers = createAsyncThunk<Offer[], void, { extra: AxiosInstance }>(
+type OffersThunkConfig = {
+  extra: AxiosInstance;
+  rejectValue: string;
+};
+
+const getLoadErrorMessage = (error: unknown, resource: string, operation = 'load'): string => {
+  if (axios.isAxiosError(error) && !error.response) {
+    return 'Unable to reach the server. Check your connection and try again.';
+  }
+
+  return `Unable to ${operation} ${resource}. Please try again.`;
+};
+
+export const fetchOffers = createAsyncThunk<Offer[], void, OffersThunkConfig>(
   'offers/fetchOffers',
-  async (_arg, { extra: api }) => {
-    const { data } = await api.get<ServerOfferPreview[]>('/offers');
-    return data.map(adaptOfferPreview);
+  async (unusedArgument, { extra: apiClient, rejectWithValue }) => {
+    void unusedArgument;
+    try {
+      const { data } = await apiClient.get<ServerOfferPreview[]>('/offers');
+      return data.map(adaptOfferPreview);
+    } catch (error) {
+      return rejectWithValue(getLoadErrorMessage(error, 'offers'));
+    }
   }
 );
 
-export const fetchFavoriteOffers = createAsyncThunk<Offer[], void, { extra: AxiosInstance }>(
+export const fetchFavoriteOffers = createAsyncThunk<Offer[], void, OffersThunkConfig>(
   'offers/fetchFavoriteOffers',
-  async (_arg, { extra: api }) => {
-    const { data } = await api.get<ServerOfferPreview[]>('/favorite');
-    return data.map(adaptOfferPreview);
+  async (unusedArgument, { extra: apiClient, rejectWithValue }) => {
+    void unusedArgument;
+    try {
+      const { data } = await apiClient.get<ServerOfferPreview[]>('/favorite');
+      return data.map(adaptOfferPreview);
+    } catch (error) {
+      return rejectWithValue(getLoadErrorMessage(error, 'saved places'));
+    }
   },
   {
-    condition: (_arg, { getState }) => {
+    condition: (unusedArgument, { getState }) => {
+      void unusedArgument;
       const { catalog } = getState() as { catalog: { isFavoriteOffersLoading: boolean } };
       return !catalog.isFavoriteOffersLoading;
     },
@@ -31,11 +55,15 @@ type ChangeFavoriteStatusPayload = {
   isFavorite: boolean;
 };
 
-export const changeFavoriteStatus = createAsyncThunk<Offer, ChangeFavoriteStatusPayload, { extra: AxiosInstance }>(
+export const changeFavoriteStatus = createAsyncThunk<Offer, ChangeFavoriteStatusPayload, OffersThunkConfig>(
   'offers/changeFavoriteStatus',
-  async ({ offerId, isFavorite }, { extra: api }) => {
-    const status = Number(isFavorite);
-    const { data } = await api.post<ServerOfferPreview>(`/favorite/${offerId}/${status}`);
-    return adaptOfferPreview(data);
+  async ({ offerId, isFavorite }, { extra: apiClient, rejectWithValue }) => {
+    try {
+      const status = Number(isFavorite);
+      const { data } = await apiClient.post<ServerOfferPreview>(`/favorite/${offerId}/${status}`);
+      return adaptOfferPreview(data);
+    } catch (error) {
+      return rejectWithValue(getLoadErrorMessage(error, 'saved places', 'update'));
+    }
   }
 );

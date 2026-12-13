@@ -6,7 +6,6 @@ import FavoritesEmptyPage from './favorites-empty-page/favorites-empty-page';
 import LoginPage from './login-page/login-page';
 import MainEmptyPage from './main-empty-page/main-empty-page';
 import NotFoundPage from './not-found-page/not-found-page';
-import OfferNotLoggedPage from './offer-not-logged-page/offer-not-logged-page';
 import OffersList from './offers-list/offers-list';
 import PlaceCard from './place-card/place-card';
 import ReviewForm from './review-form/review-form';
@@ -14,7 +13,7 @@ import ReviewsList from './reviews-list/reviews-list';
 import SortingOptions from './sorting-options/sorting-options';
 import Spinner from './spinner/spinner';
 import { AuthorizationStatus } from '../types/authorization-status';
-import { makeOffer, review } from '../tests/fixtures';
+import { makeOffer, REVIEW_FIXTURE } from '../tests/fixtures';
 import { renderWithProviders } from '../tests/test-utils';
 
 describe('simple components', () => {
@@ -41,14 +40,6 @@ describe('simple components', () => {
     expect(screen.getByText(/Save properties to narrow down search/)).toBeInTheDocument();
   });
 
-  it('renders the not-logged offer page content', () => {
-    renderWithProviders(<OfferNotLoggedPage />);
-
-    expect(screen.getByText('Sign in')).toBeInTheDocument();
-    expect(screen.getByText('Meet the host')).toBeInTheDocument();
-    expect(screen.getByText('Other places in the neighbourhood')).toBeInTheDocument();
-  });
-
   it('renders the loading status', () => {
     renderWithProviders(<Spinner />);
 
@@ -63,7 +54,7 @@ describe('simple components', () => {
   });
 
   it('renders a login form for an unauthenticated user', () => {
-    renderWithProviders(<LoginPage />, { authorizationStatus: AuthorizationStatus.NoAuth });
+    renderWithProviders(<LoginPage />, { authorizationStatus: AuthorizationStatus.Unauthenticated });
 
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Email')).toBeInTheDocument();
@@ -109,8 +100,8 @@ describe('simple components', () => {
     renderWithProviders(
       <OffersList
         offers={[
-          makeOffer({ id: 'offer-1' }),
-          makeOffer({ id: 'offer-2', title: 'Canal house' }),
+          makeOffer({ offerId: 'offer-1' }),
+          makeOffer({ offerId: 'offer-2', title: 'Canal house' }),
         ]}
       />
     );
@@ -120,8 +111,8 @@ describe('simple components', () => {
   });
 
   it('renders reviews from newest to oldest', () => {
-    const olderReview = { ...review, id: 'older', comment: 'Older stay', date: '2023-05-01T10:00:00.000Z' };
-    const newerReview = { ...review, id: 'newer', comment: 'Newer stay', date: '2024-05-01T10:00:00.000Z' };
+    const olderReview = { ...REVIEW_FIXTURE, reviewId: 'older', comment: 'Older stay', date: '2023-05-01T10:00:00.000Z' };
+    const newerReview = { ...REVIEW_FIXTURE, reviewId: 'newer', comment: 'Newer stay', date: '2024-05-01T10:00:00.000Z' };
     renderWithProviders(<ReviewsList reviews={[olderReview, newerReview]} />);
 
     expect(screen.getByRole('heading', { name: /Reviews.*2/ })).toBeInTheDocument();

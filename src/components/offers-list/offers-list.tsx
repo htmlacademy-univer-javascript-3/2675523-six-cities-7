@@ -18,7 +18,7 @@ function OffersList({
   const [localActiveOfferId, setLocalActiveOfferId] = useState<string | null>(null);
   const currentActiveOfferId = activeOfferId === undefined ? localActiveOfferId : activeOfferId;
   const isUncontrolled = activeOfferId === undefined;
-  const handleActiveOfferChange = useCallback((offerId: string | null) => {
+  const handleOfferActiveStateChange = useCallback((offerId: string | null) => {
     if (isUncontrolled) {
       setLocalActiveOfferId(offerId);
       return;
@@ -36,9 +36,9 @@ function OffersList({
         <OfferListItem
           offer={offer}
           cardType={cardType}
-          key={offer.id}
-          isActive={offer.id === currentActiveOfferId}
-          onActiveOfferChange={handleActiveOfferChange}
+          key={offer.offerId}
+          isActive={offer.offerId === currentActiveOfferId}
+          onActiveOfferChange={handleOfferActiveStateChange}
         />
       ))}
     </div>

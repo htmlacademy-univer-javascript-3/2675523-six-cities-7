@@ -17,7 +17,7 @@ describe('PrivateRoute', () => {
         <PrivateRoute><div>Saved places</div></PrivateRoute>
         <LocationProbe />
       </>,
-      { authorizationStatus: AuthorizationStatus.Auth, initialPath: '/favorites' }
+      { authorizationStatus: AuthorizationStatus.Authenticated, initialPath: '/favorites' }
     );
 
     expect(screen.getByText('Saved places')).toBeInTheDocument();
@@ -30,7 +30,7 @@ describe('PrivateRoute', () => {
         <PrivateRoute><div>Saved places</div></PrivateRoute>
         <LocationProbe />
       </>,
-      { authorizationStatus: AuthorizationStatus.NoAuth, initialPath: '/favorites' }
+      { authorizationStatus: AuthorizationStatus.Unauthenticated, initialPath: '/favorites' }
     );
 
     expect(screen.queryByText('Saved places')).not.toBeInTheDocument();

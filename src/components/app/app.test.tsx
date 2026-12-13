@@ -59,13 +59,13 @@ describe('app routing', () => {
   });
 
   it('renders favorites for an authorized user', () => {
-    renderRoute('/favorites', AuthorizationStatus.Auth);
+    renderRoute('/favorites', AuthorizationStatus.Authenticated);
 
     expect(screen.getByTestId('favorites-page')).toBeInTheDocument();
   });
 
   it('redirects an unauthenticated user from favorites to login', () => {
-    renderRoute('/favorites', AuthorizationStatus.NoAuth);
+    renderRoute('/favorites', AuthorizationStatus.Unauthenticated);
 
     expect(screen.getByTestId('login-page')).toBeInTheDocument();
   });

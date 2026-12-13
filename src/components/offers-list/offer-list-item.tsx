@@ -10,13 +10,16 @@ type OfferListItemProps = {
 };
 
 function OfferListItem({ offer, cardType, isActive, onActiveOfferChange }: OfferListItemProps) {
+  const handlePlaceCardMouseEnter = () => onActiveOfferChange(offer.offerId);
+  const handlePlaceCardMouseLeave = () => onActiveOfferChange(null);
+
   return (
     <PlaceCard
       offer={offer}
       cardType={cardType}
       isActive={isActive}
-      onMouseEnter={() => onActiveOfferChange(offer.id)}
-      onMouseLeave={() => onActiveOfferChange(null)}
+      onMouseEnter={handlePlaceCardMouseEnter}
+      onMouseLeave={handlePlaceCardMouseLeave}
     />
   );
 }
